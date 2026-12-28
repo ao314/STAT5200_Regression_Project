@@ -1,0 +1,405 @@
+\documentclass{beamer}
+\makeatother
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{navigation symbols}{}
+\usetheme{Warsaw}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\definecolor{iowagold}{rgb}{1,.85,0}
+\usecolortheme[named=iowagold]{structure}
+\definecolor{richblack}{cmyk}{0.4,0.3,0.3,1}
+\setbeamercolor{title}{fg=richblack}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{biblatex}
+\setbeamercolor{frametitle}{bg=iowagold, fg=black}
+\setbeamertemplate{headline}{}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black
+}
+
+\usepackage{tikz}
+\usepackage{booktabs}
+\usetikzlibrary{arrows.meta, positioning}
+
+% \usepackage[backend=biblatex]{biblatex}  % or backend=biber if you're using biber
+\addbibresource{refs.bib}
+\setbeamercolor{title}{fg=richblack}
+\setbeamercolor{title in head/foot}{fg=black}
+
+\makeatletter
+
+\setbeamersize{text margin left=1em,text margin right=1em}
+
+\usepackage[utf8]{inputenc}
+\usepackage{biblatex}
+\addbibresource{refs.bib} 
+\setbeamercolor{caption}{fg=richblack}
+\setbeamercolor{caption name}{fg=richblack}
+
+\addbibresource{refs.bib}
+
+\AtBeginSection[]{
+  \begin{frame}
+    \vfill
+    \centering
+    \begin{beamercolorbox}[sep=8pt,center,shadow=true,rounded=true]{title}
+      \usebeamerfont{title}\insertsectionhead\par%
+    \end{beamercolorbox}
+    \vfill
+  \end{frame}
+}
+
+\lstset{language=R, basicstyle=\ttfamily\scriptsize, breaklines=true}
+
+
+
+\begin{document}
+
+\defbeamertemplate*{footline}{shadow theme}
+{%
+  \leavevmode%
+  \hbox{\begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm plus1fil,rightskip=.3cm]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\hfill\insertshortauthor
+  \end{beamercolorbox}%
+  
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm plus1fil]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\hfill\insertframenumber\,/\,\inserttotalframenumber\ %
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+\title{An Introduction to Bayesian Linear Models}
+% \subtitle{}
+\author{Aiden Orth}
+\date{\today}
+
+\maketitle{} % Tony
+
+\begin{frame}{Table of Contents}
+    \tableofcontents
+\end{frame}
+
+
+\section{Why Bayesian Regression}
+\begin{frame}{Tools }
+  \textbf{Tools From Classical Regression} 
+   \begin{itemize}
+   \item Combines Least Squares solution with prior information
+   \item With an uninformative prior, the estimates of $\boldsymbol{\beta}$ align exactly with those for ordinary least squares
+   \end{itemize}
+    \textbf{Tools From Bayesian Analysis} 
+\begin{itemize}
+  \item Conjugate-priors and MCMC models give a full toolset to solve problems
+  \item Choose a wide array of priors to input known information
+  \item Useful Analogues for Tools discussed in class:
+  \begin{itemize}
+\item Uses tools like Posterior Model Probability for Model Selection
+\item Credible intervals act as an alternative to confidence intervals which give estimates for parameters with uncertainty
+  \end{itemize}
+
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{More Advanced Models}
+
+  \textbf{Regularized Priors:}
+  \begin{itemize}
+  \item Ride Regression
+  \item Lasso
+  \item Semi-parametric Regression (Linear Mixed Effect Models)
+  \end{itemize}
+  \textbf{Online Models:}
+  \begin{itemize}
+  \item Updates model with each new piece of partial information
+  \item Allows for real-time decisions
+  \item final Answer agrees regardless of when updates occur
+  \end{itemize}
+ \textbf{Hierarchical Models} 
+\begin{itemize}
+\item Multi-Stage Estimation on parameters
+\item Complex Grouping of samples
+\end{itemize}
+
+
+
+  
+\end{frame}
+
+\section{Conjugate Priors}
+
+\begin{frame}{Inverse Gamma}
+  
+  \begin{center}
+    $X\sim IG(a,b)$ has the following pdf: 
+  \end{center}
+
+  \begin{equation}
+    f(x|\alpha,\beta)= \frac{\beta^{\alpha} }{\Gamma(\alpha)}x^{-1-\alpha}\exp (-\beta/x) \boldsymbol{1}_{\mathbb{R}  ^{+} }   
+  \end{equation}
+
+  \begin{itemize}
+  \item Acts as Conjugate-Prior for variance in a normal sample with unknown standard deviation
+  \end{itemize}
+  Scaled version of inverse-$\chi ^{2} $ distribution
+  \begin{itemize}
+  \item Can think of $a$ as the "degrees of freedom"  
+  \item Can think of $b$ as the "Error Scale"
+  \end{itemize}
+
+\end{frame}
+\begin{frame}{Model}
+  \textbf{Observation Model:}
+  \begin{equation}
+    y| \boldsymbol{\beta}, \boldsymbol{\sigma}^{2} \sim N(\mathbf{X} \boldsymbol{\beta}, \boldsymbol{\sigma}^{2}I ) 
+  \end{equation}
+\textbf{Informative Prior Model:}
+\begin{equation}
+  \boldsymbol{\beta}| \mathbf{\sigma}^{2} \sim N(\mathbf{m}, \mathbf{\sigma}^{2} \mathbf{M} )
+\end{equation}
+\begin{equation}
+  \boldsymbol{\sigma}^{2} \sim IG(a, b)
+\end{equation}
+We write 
+\[
+  \boldsymbol{\beta}, \sigma^{2} \sim NIG(\mathbf{m}, \mathbf{M}, a, b) 
+\]
+
+\textbf{Uninformative Prior Model:}
+\begin{equation}
+  \boldsymbol{\beta}, \boldsymbol{\sigma}^{2} \sim \frac{1}{\boldsymbol{\sigma}^{2} }
+  \label{eq:}
+\end{equation}
+
+    
+
+
+\end{frame}
+
+\begin{frame}{Model Updates}
+  Given $n$ observations of $y$ and a prior $\boldsymbol{\beta}, \sigma^{2} \sim NIG(\mathbf{m}, \mathbf{M}, a, b)$, the posterior Distribution becomes 
+\begin{align}
+\boldsymbol{\beta}, \sigma^{2}|y  &\sim NIG( \mathbf{m}_{n}, \mathbf{M}_{n}, a_{n}, b_{n}   )\\ 
+\mathbf{M}_{n} & = (X^{\top}X + \mathbf{M}^{-1}  )^{-1} \\ 
+\mathbf{m}_{n} & = \mathbf{M}_{n} ( \mathbf{M}^{-1}\mathbf{m}+ X^{\top} y )\\
+a_{n} & = a + n/2 \\
+b_{n} & = b + \frac{1}{2}(y^{\top} y + \mathbf{m}^{\top} \mathbf{M}^{-1} \mathbf{m} - \mathbf{m}_{n} ^{\top} \mathbf{M}_{n} \mathbf{m}_{n} )  
+\end{align}
+The marginal posterior of $\boldsymbol{\beta}_{i} |y$ is 
+\[
+  \frac{\boldsymbol{\beta}_{i} - \mathbf{m}_{n,i} }{\sqrt{ b_{n} / a_{n} \cdot  \mathbf{M}_{n, ii} }  } \sim t_{2 a_{n} } 
+\]
+ 
+\end{frame}
+
+\section{Experiments}
+\begin{frame}{Goal}
+  \begin{center}
+    How do the margin of error, coverage, and bias of credible intervals change depending on the pre-set prior, and how do they compare to the frequentist version? 
+  \end{center}
+\end{frame}
+
+\begin{frame}{Mean Coverage and MOE}
+\textbf{Question:} How does the precision and accuracy of a prior affect Coverage and MOE? \\  
+Two Sample Sizes: $n=5$ and $n=50$ for the following problem:
+\[
+  y_{i}  = 3 + 5x_{i}  + \epsilon_{i}  \quad X_{i}  \sim  N(0,2 ) \quad \epsilon_{i}  \sim N(0,1)
+\]
+$X_{i} , \epsilon_{i}  $ independent and identically distributed 
+\\ Comparing the following settings: 
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|c|c|}
+      \toprule
+      Method &  Definition \\
+    \midrule
+      Frequentist &  No prior \\
+      Noninformative prior &  $NIG(0, \mathbf{0}^{-1} , -1 , 0)$  \\
+      High precision prior & $NIG((3,5), 0.01  *\mathrm{I} _{2}, -1,0 )$   \\
+      Low precision prior  &  $NIG((3,5), 5*  \mathrm{I} _{2} , -1, 0)$  \\
+      Mis-specified prior &   $NIG((3,5)+ (5,5) , 5 *\mathrm{I} _{2} , -1 ,0)$ \\
+            \bottomrule
+  \end{tabular}
+  \caption{Methods being Compared}
+  \label{tab:Methods being Compared}
+\end{table}  
+
+
+\end{frame}  
+
+
+\begin{frame}{Table of Results}
+ Coverage and MOE for estimating $\beta_{1}=5 $,  averaged over $m=20,000$ replications
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{$n=5$} & \multicolumn{2}{c}{$n=50$} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Method & Coverage & Mean MOE & Coverage & Mean MOE \\
+\midrule
+Frequentist                                        & 0.951 & 0.920 & 0.948 & 0.145 \\
+Noninformative prior                             & 0.951 & 0.920 & 0.948 & 0.145 \\
+ High precision prior                       & 1.000 & 0.349 & 0.986 & 0.118 \\
+Low precision prior                    & 0.964 & 0.909 & 0.948 & 0.145 \\
+Mis-specified prior  & 1.000 & 1.970 & 0.967 & 0.160 \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+
+
+
+
+
+\begin{frame}{Bias in Error Graphs}
+\textbf{Question:} How does the change in bias of the prior affect the bias of the final result and the MOE? \\
+Still two sample sizes: $n=5,\, 50$ and the model
+\[
+  y_{i} = 3 + 5x_{i}+\epsilon _{i} 
+\]
+Compute the bias and MOE for the following priors:
+\[
+  NIG( (3,5)+ (e,e), 5 * \mathrm{I }_{2}, -1, 0  )
+\]
+Where $e\in \left\{ -50,\dots , 50  \right\} $  
+
+
+\end{frame}
+
+\section{Results}
+
+\begin{frame}{Bias vs Error in Prior}
+  Bias in estimation of $\beta_{1} $, averaged over $m=1,000$ replications 
+  \includegraphics[width=\linewidth]{biases_plot.pdf}
+\end{frame}
+
+\begin{frame}{Moe vs Error in Prior}
+   MOE in estimation of $\beta_{1} $,  averaged over $m=1,000$ replications 
+  \includegraphics[width=\linewidth]{moe_plot.pdf}
+\end{frame}
+ 
+
+\section{Conclusion}
+\begin{frame}{Conclusion}
+  \begin{itemize}
+  \item Credible intervals do not guarantee $95\%$ coverage, but get close as the sample size increases (Bernstein–von Mises theorem)
+  \item Large samples reduce the impact the prior has on the data, whether very informative or not
+  \item  Bias and MOE scale linearly with the bias in the initial prior, with a steeper slope for small sample sizes
+  \\ \qquad For ridge regression, the larger the true value of $\boldsymbol{\beta}$, the more biased the prediction will be
+  \\ \qquad As sample size increases, the ridge predictor converges to the normal least squares solution for a fixed prior
+  \item  Bayesian Modeling can vastly increase the flexibility and diversity of models without a cost of accuracy for adequate sample sizes
+  \end{itemize}
+  
+\end{frame}
+
+\begin{frame}{Sources}
+    \nocite{*}
+    \printbibliography
+
+\end{frame}
+
+  \begin{frame}
+    \vfill
+    \centering
+    \begin{beamercolorbox}[sep=8pt,center,shadow=true,rounded=true]{title}
+      \usebeamerfont{title}Thank You!\par%
+    \end{beamercolorbox}
+    \vfill
+    Questions?
+  \end{frame}
+
+\begin{frame}[fragile]{Code}
+
+\begin{lstlisting}[language= R, caption = Credible Intervals]
+
+nbayesint <- function( X, Y, beta_true, mu0, L0, a0, b0, alpha= 0.05, j =2) {
+
+n <- nrow(X)
+# L0 <- solve(M0) # Note L0 is inverse of M0
+M_n <- solve( crossprod(X,X) + L0)
+mu_n <- M_n %*% (L0 %*% mu0 + crossprod(X,Y) )
+a_n <- a0 + n/2
+b_n <- b0 + drop(( crossprod(Y,Y)+ crossprod(mu0, L0 %*% mu0)- crossprod(mu_n, solve(M_n) %*% mu_n))/2)
+
+tcrit <- qt(1-(alpha/2) , 2*a_n)
+covered <- 0
+moe <- tcrit * sqrt(b_n / a_n * M_n[j,j])
+if((beta_true[j] >= mu_n[j] - moe) && (beta_true[j] <= mu_n[j] + moe)) covered <- 1
+return(list(covered = covered, moe = moe, mean = mu_n[j]))
+}
+\end{lstlisting}
+
+
+\end{frame}
+
+\begin{frame}[fragile]
+  
+\begin{lstlisting}[language= R, caption = Table]
+
+beta <- c(3, 5)
+betaprior <- c(3,5)
+
+L0s <- diag(1/sigma_beta_small, nrow = 2, ncol = 2)
+L0l <- diag(1/sigma_beta_large, nrow = 2, ncol = 2)
+L0nip <- matrix(0, nrow=2, ncol=2)
+
+
+for(i in 1:m) {
+
+X <- rnorm(n, mean = 0, sd = sigma_x)
+Xm <- cbind(rep(1,n), X)
+e <- rnorm(n, 0, sigma_e)
+Y <- Xm %*% beta + e
+
+freq[[i]] <- freqint(Xm, Y, beta, alpha = alp, j = 2)
+nip[[i]] <- nbayesint(Xm, Y, beta, c(0,0), L0nip, a0 = -1, b0 = 0, alpha = alp, j =2)
+ips[[i]] <- nbayesint(Xm, Y, beta, beta, L0s, a0 = -1, b0 = 0, alpha = alp, j = 2)
+ipl[[i]] <- nbayesint(Xm, Y, beta, beta , L0l, a0 = -1, b0 = 0, alpha = alp, j = 2)
+mip[[i]] <- nbayesint(Xm, Y, beta,  beta +sigma_beta_large , L0l, a0 = -1, b0=0, alpha = alp, j = 2)
+
+}
+\end{lstlisting}
+
+\end{frame}
+
+
+\begin{frame}[fragile]
+  
+\begin{lstlisting}[language= R, caption = Graphs]
+
+set.seed(5200)
+amts <- seq(-50,50,4)
+biases_5 <- rep(0, length(amts))
+means <- rep(0, length(amts))
+moe_5 <- rep(0, length(amts))
+m <- 1000
+n <- 5
+
+for (i in seq_along(amts)){
+  for(j in 1:m) {
+  X <- rnorm(n, mean = 0, sd = sigma_x)
+  Xm <- cbind(rep(1,n), X)
+  e <- rnorm(n, 0, sigma_e)
+  Y <- Xm %*% beta + e
+  res <- nbayesint(Xm, Y, beta,  beta +amts[i], L0l, a0 = -1, b0=0, alpha = alp, j = 2)
+  means[j] <- as.numeric(res[3])
+  moe[j] <- as.numeric(res[2])
+  }
+  biases_5[i] <- mean(means) - beta[2]
+  moe_5[i] <- mean(moe)
+}
+\end{lstlisting}
+
+\end{frame}
+
+
+\end{document}

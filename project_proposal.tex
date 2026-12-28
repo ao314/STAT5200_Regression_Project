@@ -1,0 +1,73 @@
+\documentclass[12pt]{article}
+
+\usepackage{titling}
+\usepackage[margin = 0.75in]{geometry}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{natbib}
+\title{Frequentist vs. Bayesian Linear Models}
+\author{Aiden Orth}
+
+\newcommand{\subtitle}[1]{%
+  \posttitle{%
+    \par\end{center}
+    \begin{center}\large#1\end{center}
+    \vskip0.5em}%
+}
+
+\newcommand{\R}{\mathbb{R}}
+
+\subtitle{STAT:5200 Project Proposal}
+\date{November $16^{th} $, 2026 }
+
+
+
+\begin{document}
+\maketitle
+
+
+% \section{Ideas}
+
+% I will generate data of the form
+% \[
+%     y_{ij} = u_{i} + \beta _{0} + \beta _{1} * factor + \beta _{2} t + \epsilon _{ij}     \quad \iff \quad y_{ij} = u_{i} + \beta _{0} + \beta _{1} * factor + \beta _{2} t + \beta _{3} * u_{i} *factor +\epsilon _{ij}      
+% \ 
+% \]
+% and compare the linear and general linear model. Notice that our errors are not independent. 
+% \par
+
+% Or, I will compute a sim study of a convex and non-convex optimization problem and compare Newton's Method, BFGS, and Adam. 
+
+
+\section{Introduction}
+
+\quad
+ In this project, I will be comparing three versions of the basic least squares regression linear model: the standard frequentist linear model, the bayesian linear model with uninformative prior, and the bayesian linear model with a normal prior on the coefficients $\beta$. These methods provide different frameworks to interrogate the same problem. Namely, given response variable $\mathbf{y}$ and predictor matrix $\mathbf{X}$, we are attempting to estimate $\mathbf{\beta }$ under the assumption $\mathbb{E}\left[\mathbf{y}   \right]= \mathbf{X} \mathbf{\beta }$.  This problem provides a simple yet robust framework for estimation and inference of statistical models. Understanding the benefits and tradeoffs between the three methods provides critical information for future modeling projects. 
+
+
+\section{Simulation Study}
+\quad In order to compare the three models, we will evalute the confidence intervals for the three methods on common data $\mathbf{X,y}$. First, $\mathbf{X}$ will be generated as $n$ independent draws from a normal distribution, 
+\[
+  x _{i} \sim N(\mu _{X}, \sigma ^{2} _{X}   )
+\]
+  For a fixed $\mu _{X}\in\R, \sigma ^{2} _{X}\in \R^{+}$. Given a set $\beta\in \R^{2} $, we will generate $\mathbf{y}\in\R^{n}  $ as  
+  \[
+y_{i}= \beta_{0} +\beta_{1} x_{i}  + \epsilon_{i}   \quad \epsilon \sim N(0, \sigma ^{2} _{\epsilon } ) 
+  \]
+Using this dataset, we will generate the ordinary least squares (OLS) estimator $\widehat{\beta }^{OLS}$ (\cite{ab}), the non-informed prior estimator (NIP) $\widehat{\beta }^{NIP}$ (\cite{unin}), and the normal-prior estimator (NP) $\widehat{\beta }^{NP}$ (\cite{BDA}). The NIP will have the standard form of 
+\[
+  p(\beta ,\sigma ^{2} )\propto - \sigma ^{-2} 
+\]
+Whereas the NP will have the following distirbution on $\beta$:
+\[
+  p(\beta )\sim N(\beta _{0}^{\prime} , \sigma ^{2} _{\beta } I_{2}  ) \quad p(\sigma ^{2} )\propto -\sigma ^{-2} 
+\]
+
+\subsection{Comparison}
+\quad $100(1-\alpha)\% $ confidence intervals will be made for each model to test both the coverage and radius. While we expect each confidence interval to have similar coverage rates, the estimates for average margin of error for these intervals could vary greatly. For comparison, we will run two tests with $n=5$ and $n=50$. We will use these sample sizes for the frequentest model, the non-informed prior, the normal prior with $\beta_{0}^{\prime} =\beta$ and $\beta_{0}^{\prime} = \frac{3}{2}\beta $ with $\sigma^{2} _{\beta}=\frac{1}{2}\sigma^{2} _{\epsilon } $ and $\sigma^{2} _{\beta}= 2\cdot \sigma^{2} _{\epsilon }  $   
+
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
